@@ -1,0 +1,119 @@
+name: Upload Test Artifacts
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate sample files
+        run: |
+          mkdir -p out/multi
+          echo "hello world" > out/hello.txt
+          echo '{"ok": true, "tool": "t3-artifacts-test"}' > out/report.json
+          echo "<html><body><h1>Test Artifact</h1></body></html>" > out/page.html
+          # Minimal valid 1x1 PNG
+          base64 -d <<< 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' > out/image.png
+          # Dummy binary payload with .apk extension
+          dd if=/dev/urandom of=out/sample.apk bs=1K count=16 status=none
+          # Real archives
+          (cd out && zip -q bundle.zip hello.txt report.json)
+          tar -czf out/bundle.tar.gz -C out hello.txt report.json
+          # Multi-file directory
+          cp out/hello.txt out/report.json out/page.html out/multi/
+
+      - name: v7 archive=true apk
+        uses: actions/upload-artifact@v7
+        with:
+          name: v7-archive-true-apk
+          path: out/sample.apk
+          retention-days: 1
+          archive: true
+
+      - name: v7 archive=false apk
+        uses: actions/upload-artifact@v7
+        with:
+          name: v7-archive-false-apk
+          path: out/sample.apk
+          retention-days: 1
+          archive: false
+
+      - name: v7 archive=false txt
+        uses: actions/upload-artifact@v7
+        with:
+          name: v7-archive-false-txt
+          path: out/hello.txt
+          retention-days: 1
+          archive: false
+
+      - name: v7 archive=true txt
+        uses: actions/upload-artifact@v7
+        with:
+          name: v7-archive-true-txt
+          path: out/hello.txt
+          retention-days: 1
+          archive: true
+
+      - name: v7 archive=false json
+        uses: actions/upload-artifact@v7
+        with:
+          name: v7-archive-false-json
+          path: out/report.json
+          retention-days: 1
+          archive: false
+
+      - name: v7 archive=false png
+        uses: actions/upload-artifact@v7
+        with:
+          name: v7-archive-false-png
+          path: out/image.png
+          retention-days: 1
+          archive: false
+
+      - name: v7 archive=false html
+        uses: actions/upload-artifact@v7
+        with:
+          name: v7-archive-false-html
+          path: out/page.html
+          retention-days: 1
+          archive: false
+
+      - name: v7 archive=false zip
+        uses: actions/upload-artifact@v7
+        with:
+          name: v7-archive-false-zip
+          path: out/bundle.zip
+          retention-days: 1
+          archive: false
+
+      - name: v7 archive=false tar.gz
+        uses: actions/upload-artifact@v7
+        with:
+          name: v7-archive-false-targz
+          path: out/bundle.tar.gz
+          retention-days: 1
+          archive: false
+
+      - name: v7 archive=true dir
+        uses: actions/upload-artifact@v7
+        with:
+          name: v7-archive-true-dir
+          path: out/multi/
+          retention-days: 1
+          archive: true
+
+      - name: v4 default apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: v4-default-apk
+          path: out/sample.apk
+          retention-days: 1
+
+      - name: v4 default txt
+        uses: actions/upload-artifact@v4
+        with:
+          name: v4-default-txt
+          path: out/hello.txt
+          retention-days: 1
